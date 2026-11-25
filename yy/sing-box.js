@@ -23,6 +23,10 @@ if (endpoints.length > 0) {
   config.endpoints = [...(config.endpoints ?? []), ...endpoints]
 }
 
+// Route the tailnet through the Tailscale endpoint (only when the subscription has one)
+const tailscale = endpoints.find(e => e.type === 'tailscale')
+if (tailscale) setupTailscale(config, tailscale)
+
 const auto_exclude_keywords = /解锁|失联|订阅|频道|网址|流量|重置|到期|过期|套餐/i
 
 config.outbounds.map(i => {
@@ -64,6 +68,32 @@ config.outbounds.forEach(outbound => {
 });
 
 $content = JSON.stringify(config, null, 2)
+
+function setupTailscale(config, ts) {
+  const dnsTag = 'ts'
+  const tailnet = ['100.64.0.0/10', 'fd7a:115c:a1e0::/48']
+
+  // Reach the control plane / DERP over IPv4 only: many proxy nodes can't egress IPv6,
+  // and tailscale then retries the v6 address forever ("missing Tailscale IPv4 address").
+  const resolver = config.route?.default_domain_resolver?.server
+  if (resolver && !ts.domain_resolver) {
+    ts.domain_resolver = { server: resolver, strategy: 'ipv4_only' }
+  }
+
+  // MagicDNS: resolve *.ts.net via the tailnet; must precede the fakeip rule
+  config.dns.servers.push({ type: 'tailscale', tag: dnsTag, endpoint: ts.tag })
+  config.dns.rules.unshift({ domain_suffix: ['ts.net'], action: 'route', server: dnsTag })
+
+  // Tailnet IPs are inside 100.64.0.0/10 (CGNAT), which ip_is_private matches,
+  // so these rules must come before it or the traffic goes out direct.
+  const rules = config.route.rules
+  let idx = rules.findIndex(r => r.ip_is_private === true)
+  if (idx < 0) idx = rules.findIndex(r => r.action === 'hijack-dns') + 1
+  rules.splice(idx, 0,
+    { domain_suffix: ['ts.net'], action: 'resolve', server: dnsTag },
+    { ip_cidr: tailnet, action: 'route', outbound: ts.tag },
+  )
+}
 
 function getTags(proxies, regex) {
   return (regex ? proxies.filter(p => regex.test(p.tag)) : proxies).map(p => p.tag)
