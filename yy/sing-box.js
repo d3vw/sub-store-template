@@ -70,6 +70,12 @@ config.outbounds.forEach(outbound => {
 $content = JSON.stringify(config, null, 2)
 
 function setupTailscale(config, ts) {
+  // Sub-Store drops wireguard_dialer during export. This node uses the control proxy for UDP too.
+  if (ts.tag === 'Tailscale' && ts.detour && ts.wireguard_dialer == null &&
+      !ts.listen_port && ts.relay_server_port == null) {
+    ts.wireguard_dialer = { detour: ts.detour }
+  }
+
   const dnsTag = 'ts'
   const tailnet = ['100.64.0.0/10', 'fd7a:115c:a1e0::/48']
 
