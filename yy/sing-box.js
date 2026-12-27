@@ -31,7 +31,7 @@ const auto_exclude_keywords = /解锁|失联|订阅|频道|网址|流量|重置|
 
 config.outbounds.map(i => {
   // Populate feature selectors with proxies
-  if (['proxy', 'google', 'claude', 'polymarket', 'youtube', 'ai', '🚀 节点选择', '🅖  Google', '🔮 AI'].includes(i.tag)) {
+  if (['proxy', 'ssh', 'google', 'claude', 'polymarket', 'youtube', 'ai', '🚀 节点选择', '🅖  Google', '🔮 AI'].includes(i.tag)) {
     i.outbounds.push(...getTags(proxies, /feat/i))
   }
   if (['all', 'all-auto', 'GLOBAL'].includes(i.tag)) {

@@ -87,6 +87,11 @@
         "outbound": "direct"
       },
       {
+        "protocol": "ssh",
+        "action": "route",
+        "outbound": "ssh"
+      },
+      {
         "rule_set": "microsoft_domain",
         "action": "route",
         "outbound": "microsoft"
@@ -156,6 +161,12 @@
       "type": "selector",
       "outbounds": ["proxy", "direct"],
       "default": "direct"
+    },
+    {
+      "tag": "ssh",
+      "type": "selector",
+      "outbounds": ["proxy", "direct"],
+      "default": "proxy"
     },
     {
       "tag": "microsoft",

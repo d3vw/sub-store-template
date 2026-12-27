@@ -140,6 +140,20 @@
       ]
     },
     {
+      "tag": "ssh",
+      "type": "selector",
+      "outbounds": [
+        "🚀 节点选择",
+        "DIRECT",
+        "♻️ 自动选择",
+        "🇭🇰 香港节点",
+        "🇯🇵 日本节点",
+        "🇺🇲 美国节点",
+        "🇸🇬 狮城节点",
+        "GLOBAL"
+      ]
+    },
+    {
       "tag": "🔮 AI",
       "type": "selector",
       "outbounds": [
@@ -238,6 +252,10 @@
         "outbound": "GLOBAL"
       },
       {
+        "protocol": "ssh",
+        "outbound": "ssh"
+      },
+      {
         "rule_set": ["inline-google", "geoip-google", "geosite-google"],
         "outbound": "🅖  Google"
       },
@@ -277,7 +295,7 @@
         "type": "inline",
         "rules": [
           {
-            "port": [22, 25, 465, 587]
+            "port": [25, 465, 587]
           }
         ]
       },

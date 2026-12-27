@@ -64,7 +64,7 @@
     "rules": [
       {
         "action": "sniff",
-        "sniffer": ["http", "tls", "quic", "dns"],
+        "sniffer": ["http", "tls", "quic", "ssh", "dns"],
         "timeout": "500ms"
       },
       {
@@ -115,6 +115,11 @@
         "process_name": ["iperf3"],
         "action": "route",
         "outbound": "direct"
+      },
+      {
+        "protocol": "ssh",
+        "action": "route",
+        "outbound": "ssh"
       },
       {
         "rule_set": "youtube_domain",
@@ -373,6 +378,25 @@
     },
     {
       "tag": "ai",
+      "type": "selector",
+      "outbounds": [
+        "proxy",
+        "direct",
+        "hk",
+        "hk-auto",
+        "jp",
+        "jp-auto",
+        "sg",
+        "sg-auto",
+        "us",
+        "us-auto",
+        "all",
+        "all-auto"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "ssh",
       "type": "selector",
       "outbounds": [
         "proxy",
