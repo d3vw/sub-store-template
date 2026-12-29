@@ -1,0 +1,692 @@
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "tls",
+        "server": "8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "tag": "ali",
+        "type": "tls",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "fakeip",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "fc00::/18"
+      },
+      {
+        "tag": "local",
+        "type": "local"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "Direct",
+        "action": "route",
+        "server": "ali"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "route",
+        "server": "fakeip"
+      },
+      {
+        "query_type": "HTTPS",
+        "action": "reject"
+      },
+      {
+        "domain_suffix": [
+          "lan",
+          "local",
+          "home.arpa"
+        ],
+        "action": "route",
+        "server": "local"
+      },
+      {
+        "domain_suffix": [
+          "cloudflare.com",
+          "cloudflarestream.com",
+          "cloudflarestorage.com"
+        ],
+        "action": "route",
+        "server": "google"
+      },
+      {
+        "rule_set": [
+          "cn_domain",
+          "cn_custom_domain"
+        ],
+        "action": "route",
+        "server": "ali"
+      },
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "action": "route",
+        "server": "fakeip",
+        "rewrite_ttl": 1
+      }
+    ],
+    "final": "google"
+  },
+  "route": {
+    "default_domain_resolver": {
+      "server": "ali"
+    },
+    "rules": [
+      {
+        "action": "sniff",
+        "sniffer": [
+          "http",
+          "tls",
+          "quic",
+          "ssh",
+          "dns"
+        ],
+        "timeout": "500ms"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 53
+          },
+          {
+            "protocol": "dns"
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "ip_cidr": [
+          "163.223.124.92",
+          "161.248.136.1/24",
+          "45.115.19.1/24",
+          "45.115.18.1/24"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "process_path": [
+          "/usr/local/bin/naive",
+          "/usr/bin/naiveproxy"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "process_name": [
+          "naive"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "process_name": [
+          "iperf3"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "route",
+        "outbound": "GLOBAL"
+      },
+      {
+        "clash_mode": "Direct",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "domain_suffix": [
+          "lan",
+          "local",
+          "home.arpa"
+        ],
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "cn_custom_domain",
+        "action": "route",
+        "outbound": "China"
+      },
+      {
+        "protocol": "ssh",
+        "action": "route",
+        "outbound": "Dev"
+      },
+      {
+        "rule_set": "polymarket_domain",
+        "action": "route",
+        "outbound": "Finance"
+      },
+      {
+        "rule_set": [
+          "claude_domain",
+          "ai_domain"
+        ],
+        "action": "route",
+        "outbound": "AI"
+      },
+      {
+        "domain_suffix": [
+          "cursor.com",
+          "cursor.sh",
+          "cursorapi.com",
+          "gemini.google.com",
+          "aistudio.google.com",
+          "generativelanguage.googleapis.com"
+        ],
+        "action": "route",
+        "outbound": "AI"
+      },
+      {
+        "domain_suffix": [
+          "github.com",
+          "github.io",
+          "githubusercontent.com",
+          "githubassets.com",
+          "githubcopilot.com",
+          "ghcr.io",
+          "gitlab.com",
+          "npmjs.org",
+          "npmjs.com",
+          "pypi.org",
+          "pythonhosted.org",
+          "docker.io",
+          "docker.com",
+          "cloud.google.com",
+          "console.cloud.google.com"
+        ],
+        "action": "route",
+        "outbound": "Dev"
+      },
+      {
+        "rule_set": "youtube_domain",
+        "action": "route",
+        "outbound": "Media"
+      },
+      {
+        "domain_suffix": [
+          "netflix.com",
+          "netflix.net",
+          "nflxvideo.net",
+          "nflximg.net",
+          "nflxso.net",
+          "nflxext.com",
+          "spotify.com",
+          "scdn.co",
+          "spotifycdn.com",
+          "drive.google.com"
+        ],
+        "action": "route",
+        "outbound": "Media"
+      },
+      {
+        "rule_set": [
+          "telegram_domain",
+          "telegram_ip"
+        ],
+        "action": "route",
+        "outbound": "Social"
+      },
+      {
+        "domain_suffix": [
+          "discord.com",
+          "discord.gg",
+          "discordapp.com",
+          "discordapp.net",
+          "discord.media",
+          "x.com",
+          "twitter.com",
+          "twimg.com",
+          "t.co"
+        ],
+        "action": "route",
+        "outbound": "Social"
+      },
+      {
+        "rule_set": "cn_domain",
+        "action": "route",
+        "outbound": "China"
+      },
+      {
+        "rule_set": [
+          "google_domain",
+          "microsoft_domain",
+          "proxy_domain"
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "action": "resolve",
+        "server": "google"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "telegram_ip",
+        "action": "route",
+        "outbound": "Social"
+      },
+      {
+        "rule_set": "google_ip",
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "rule_set": "cn_ip",
+        "action": "route",
+        "outbound": "China"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "claude_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/anthropic.srs"
+      },
+      {
+        "tag": "cn_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geoip/cn.srs"
+      },
+      {
+        "tag": "cn_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/cn.srs"
+      },
+      {
+        "tag": "cn_custom_domain",
+        "type": "inline",
+        "rules": [
+          {
+            "domain_suffix": [
+              "youpin898.com",
+              "uu898.cc",
+              "youpinimg.com",
+              "uu661.com",
+              "leetcode.cn"
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "polymarket_domain",
+        "type": "inline",
+        "rules": [
+          {
+            "domain_suffix": [
+              "polymarket.com"
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "google_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/google.srs"
+      },
+      {
+        "tag": "google_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/google.srs"
+      },
+      {
+        "tag": "ai_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/category-ai-!cn.srs"
+      },
+      {
+        "tag": "microsoft_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/microsoft.srs"
+      },
+      {
+        "tag": "proxy_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/geolocation-!cn.srs"
+      },
+      {
+        "tag": "telegram_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/telegram.srs"
+      },
+      {
+        "tag": "telegram_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/telegram.srs"
+      },
+      {
+        "tag": "youtube_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/youtube.srs"
+      }
+    ],
+    "final": "Final",
+    "default_http_client": "proxy_http",
+    "auto_detect_interface": true
+  },
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "proxy",
+      "outbounds": [
+        "LowLatency",
+        "Stable",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "LowLatency"
+    },
+    {
+      "type": "selector",
+      "tag": "AI",
+      "outbounds": [
+        "Stable",
+        "proxy",
+        "LowLatency",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "Stable"
+    },
+    {
+      "type": "selector",
+      "tag": "Dev",
+      "outbounds": [
+        "Stable",
+        "proxy",
+        "LowLatency",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "Stable"
+    },
+    {
+      "type": "selector",
+      "tag": "Media",
+      "outbounds": [
+        "Bandwidth",
+        "proxy",
+        "LowLatency",
+        "Stable",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "Bandwidth"
+    },
+    {
+      "type": "selector",
+      "tag": "Social",
+      "outbounds": [
+        "proxy",
+        "LowLatency",
+        "Stable",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Finance",
+      "outbounds": [
+        "Stable",
+        "proxy",
+        "LowLatency",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "Stable"
+    },
+    {
+      "type": "selector",
+      "tag": "China",
+      "outbounds": [
+        "direct",
+        "proxy",
+        "LowLatency",
+        "Stable",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US"
+      ],
+      "default": "direct"
+    },
+    {
+      "type": "selector",
+      "tag": "Final",
+      "outbounds": [
+        "proxy",
+        "LowLatency",
+        "Stable",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "GLOBAL",
+      "outbounds": [
+        "proxy",
+        "LowLatency",
+        "Stable",
+        "Bandwidth",
+        "Residential",
+        "Manual",
+        "HK",
+        "TW",
+        "JP",
+        "SG",
+        "US",
+        "direct"
+      ],
+      "default": "proxy"
+    },
+    {
+      "type": "urltest",
+      "tag": "LowLatency",
+      "outbounds": [],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "3m",
+      "tolerance": 80
+    },
+    {
+      "type": "selector",
+      "tag": "Stable",
+      "outbounds": []
+    },
+    {
+      "type": "urltest",
+      "tag": "Bandwidth",
+      "outbounds": [],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "3m",
+      "tolerance": 80
+    },
+    {
+      "type": "selector",
+      "tag": "Residential",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "Manual",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "HK",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "TW",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "JP",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "SG",
+      "outbounds": []
+    },
+    {
+      "type": "selector",
+      "tag": "US",
+      "outbounds": []
+    },
+    {
+      "tag": "direct",
+      "type": "direct"
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "tun",
+      "address": [
+        "172.19.0.0/30",
+        "fdfe:dcba:9876::0/126"
+      ],
+      "auto_route": true,
+      "auto_redirect": true,
+      "platform": {
+        "http_proxy": {
+          "enabled": true,
+          "server": "127.0.0.1",
+          "server_port": 7890
+        }
+      }
+    },
+    {
+      "type": "mixed",
+      "listen": "127.0.0.1",
+      "listen_port": 7890
+    }
+  ],
+  "experimental": {
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "external_ui": "ui",
+      "external_ui_download_url": "https://github.com/Zephyruso/zashboard/archive/gh-pages.zip",
+      "external_ui_download_detour": "direct"
+    },
+    "cache_file": {
+      "enabled": true,
+      "store_fakeip": true
+    }
+  },
+  "http_clients": [
+    {
+      "tag": "proxy_http",
+      "detour": "proxy"
+    }
+  ],
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "timestamp": true
+  },
+  "services": [
+    {
+      "type": "api",
+      "secret": "abc",
+      "listen": "127.0.0.1",
+      "listen_port": 9999,
+      "dashboard": {
+        "enabled": true,
+        "path": "",
+        "download_url": "",
+        "http_client": "",
+        "update_interval": "1d"
+      }
+    }
+  ]
+}
