@@ -165,6 +165,23 @@
         "outbound": "China"
       },
       {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "protocol": "ssh"
+          },
+          {
+            "rule_set": [
+              "cn_domain",
+              "cn_ip"
+            ]
+          }
+        ],
+        "action": "route",
+        "outbound": "China"
+      },
+      {
         "protocol": "ssh",
         "action": "route",
         "outbound": "Dev"
